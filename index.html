@@ -1,0 +1,168 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bonus Hunter — Demo</title>
+  <style>
+    :root{
+      --bg:#070818;
+      --card:#0f1724;
+      --accent1: #00f0ff;
+      --accent2: #00e07a;
+      --glass: rgba(255,255,255,0.03);
+      --neon: rgba(0,240,255,0.08);
+      --muted:#95a0b8;
+    }
+    *{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui,Arial,Helvetica,sans-serif}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#031026 0%, #061225 60%), url('') repeat; background-color:var(--bg); color:#e6eef8}
+    .matrix{
+      position:fixed; inset:0; z-index:0; background-image:linear-gradient(0deg, rgba(0,0,0,0.4), rgba(0,0,0,0.6));
+      display:flex; align-items:center; justify-content:center; pointer-events:none;
+    }
+    /* container */
+    .wrap{position:relative; z-index:1; max-width:420px; margin:40px auto; padding:18px}
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:18px; padding:18px; border:2px solid rgba(0,200,255,0.08); box-shadow: 0 10px 30px rgba(0,0,0,0.6);}
+    .task{background:linear-gradient(90deg,#071221, #0b2433); border-radius:12px; padding:14px; display:flex; align-items:center; justify-content:space-between; gap:12px; border:1px solid rgba(0,180,255,0.06); margin-bottom:12px}
+    .task h4{margin:0; font-size:16px; letter-spacing:1px}
+    .task .sub{color:var(--muted); font-size:13px}
+    .btn{background:linear-gradient(90deg,var(--accent1),var(--accent2)); color:#042; padding:8px 16px; border-radius:10px; border:none; font-weight:700; cursor:pointer; box-shadow:0 6px 18px rgba(0,224,255,0.08);}
+    .light-btn{background:transparent; border:1px solid rgba(255,255,255,0.04); padding:10px 14px; border-radius:10px; color:#cfeaff}
+    .green{color:var(--accent2); font-weight:700}
+    .upi-input{width:100%; padding:14px; border-radius:12px; background:transparent; border:1px solid rgba(0,200,255,0.08); color:#cfeaff; margin:10px 0}
+    .withdraw{display:block; width:100%; padding:16px; border-radius:12px; background:rgba(0,0,0,0.45); border:1px solid rgba(255,255,255,0.03); color:#fff; font-weight:700; cursor:pointer}
+    .balance{display:flex; gap:10px; align-items:center; margin-bottom:12px}
+    .balance .badge{background:linear-gradient(90deg,#042f3a,#02313a); padding:10px 14px; border-radius:12px; font-weight:700; color:var(--accent2)}
+    /* welcome modal */
+    .modal-backdrop{position:fixed; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0.6), rgba(0,0,0,0.8)); display:flex; align-items:center; justify-content:center; z-index:99}
+    .modal{width:92%; max-width:420px; background:linear-gradient(180deg,#081323,#0b1722); border-radius:16px; padding:26px; border:2px solid rgba(0,200,255,0.08); box-shadow:0 30px 80px rgba(0,0,0,0.7); text-align:center}
+    .modal h1{margin:0; font-size:34px; text-shadow:0 6px 24px rgba(0,240,255,0.12); color:#dffaff}
+    .modal p{color:var(--muted); margin:14px 0}
+    .bonus-amt{font-size:56px; margin:10px 0; color:var(--accent2); text-shadow:0 10px 34px rgba(0,224,122,0.12), 0 0 20px rgba(0,240,255,0.06)}
+    .claim-btn{display:inline-block; padding:14px 28px; border-radius:12px; font-weight:700; border:none; cursor:pointer; background:linear-gradient(90deg,var(--accent1),var(--accent2));}
+    /* footer admin bar */
+    .admin-bar{position:fixed; bottom:14px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.6); padding:10px 16px; border-radius:999px; border:1px solid rgba(0,200,255,0.06); z-index:50}
+    .small{font-size:12px;color:var(--muted)}
+    @media(min-width:900px){.wrap{max-width:420px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <div class="balance">
+        <div>
+          <div class="small">Account</div>
+          <div class="badge" id="balance">₹0</div>
+        </div>
+        <div style="margin-left:auto; text-align:right">
+          <div class="small">Welcome</div>
+          <div style="font-weight:700">Guest</div>
+        </div>
+      </div><!-- task list -->
+  <div id="tasks">
+    <!-- JS will populate tasks -->
+  </div>
+
+  <input id="upi" class="upi-input" placeholder="Enter Your UPI Address" />
+  <button id="withdraw" class="withdraw">Withdraw</button>
+</div>
+
+  </div>  <div class="admin-bar"> <strong>Super Admin Panel</strong></div>  <!-- modal -->  <div id="welcomeModal" class="modal-backdrop" style="display:none">
+    <div class="modal">
+      <h1>Welcome<br/>Bonus</h1>
+      <p>Claim your random starting bonus!</p>
+      <div class="bonus-amt" id="bonusAmt">₹0</div>
+      <button id="claimBtn" class="claim-btn">Claim & Start Mission</button>
+    </div>
+  </div>  <script>
+    // Simple front-end demo that mimics the screenshots. No real money transfers.
+    const TASKS = [
+      {title:'MAIN JOIN', reward:25},
+      {title:'JOIN', reward:25},
+      {title:'JOIN', reward:25},
+      {title:'JOIN', reward:25},
+      {title:'DAILY 2K , 4K', reward:25},
+      {title:'JOIN', reward:25}
+    ];
+
+    function $(s){return document.querySelector(s)}
+    function createTask(t,i){
+      const div = document.createElement('div');
+      div.className='task';
+      div.innerHTML = `<div>
+        <h4>${t.title}</h4>
+        <div class="sub">+ ₹${t.reward}</div>
+      </div>
+      <div>
+        <button class="btn" data-idx="${i}">Join</button>
+      </div>`;
+      return div;
+    }
+
+    function renderTasks(){
+      const container = document.getElementById('tasks');
+      container.innerHTML='';
+      TASKS.forEach((t,i)=> container.appendChild(createTask(t,i)));
+      container.querySelectorAll('.btn').forEach(b=> b.addEventListener('click', onJoin));
+    }
+
+    function getBalance(){ return Number(localStorage.getItem('bh_balance')||0); }
+    function setBalance(v){ localStorage.setItem('bh_balance', String(v)); $('#balance').textContent = '₹'+v; }
+
+    function onJoin(e){
+      const idx = e.currentTarget.dataset.idx|0;
+      // simulate doing a task (open channel/join)
+      e.currentTarget.disabled = true; e.currentTarget.textContent = 'Joined';
+      setTimeout(()=>{
+        const newBal = getBalance() + TASKS[idx].reward;
+        setBalance(newBal);
+        alert('Task completed! You earned ₹'+TASKS[idx].reward);
+      }, 800);
+    }
+
+    // welcome modal logic
+    function showWelcome(){
+      const modal = $('#welcomeModal');
+      const amt = Number(localStorage.getItem('bh_welcome') || 0);
+      if(amt>0){ // already claimed
+        return;
+      }
+      const rand = [29,49,77,99][Math.floor(Math.random()*4)];
+      document.getElementById('bonusAmt').textContent = '₹'+rand;
+      modal.style.display='flex';
+      $('#claimBtn').onclick = ()=>{
+        setBalance(getBalance()+rand);
+        localStorage.setItem('bh_welcome', String(rand));
+        modal.style.display='none';
+        alert('Welcome bonus added: ₹'+rand);
+      }
+    }
+
+    // withdrawal simulation
+    $('#withdraw').addEventListener('click', ()=>{
+      const upi = $('#upi').value.trim();
+      if(!upi) return alert('Please enter your UPI id');
+      const bal = getBalance();
+      if(bal<50) return alert('Minimum withdrawal ₹50');
+      // require all tasks joined as a demo condition
+      const joined = Array.from(document.querySelectorAll('.task .btn')).every(b=> b.disabled);
+      if(!joined) return alert('Please complete all join tasks before withdrawing');
+      // simulate withdrawal
+      setTimeout(()=>{
+        setBalance(0);
+        alert('Withdrawal request submitted to '+upi+' (demo).');
+      },1000);
+    });
+
+    // init
+    (function(){
+      renderTasks();
+      $('#balance').textContent = '₹'+getBalance();
+      // show modal only if not claimed
+      if(!localStorage.getItem('bh_welcome')){
+        setTimeout(showWelcome,700);
+      }
+    })();
+  </script></body>
+  </html>
